@@ -165,7 +165,7 @@ svg{display:block;width:100%;height:auto}
     <div id="seg"></div>
     <div id="custwrap" style="display:none;align-items:center;gap:8px;margin:8px 0 0;color:#9fb0c4;font-size:14px">
       <span>自定义次数</span>
-      <input id="custn" type="number" inputmode="numeric" min="3" max="100" value="3" style="width:92px;background:#1a2431;color:#e8eef6;border:1px solid #2d3d4f;border-radius:9px;padding:8px 10px;font-size:16px">
+      <input id="custn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="3" style="width:92px;background:#1a2431;color:#e8eef6;border:1px solid #2d3d4f;border-radius:9px;padding:8px 10px;font-size:16px">
       <button class="btn-s" id="custok">确定</button>
     </div>
     <div class="hint">命中制：投到命中 N 次才换下一个号码，MISS 不换号。想跳走就按「跳过此号」。</div>
@@ -461,6 +461,8 @@ $('#again').addEventListener('click',()=>{
   if(!tick) tick=setInterval(()=>{ if(S && !S.fin) $('#clock').textContent = mmss(activeMs()); },1000);
 });
 document.addEventListener('keydown',e=>{
+  const tn=e.target && e.target.tagName;
+  if(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT') return;   // 别抢输入框的按键
   if(e.key==='ArrowRight'||e.key==='h'){ tap(true); }
   else if(e.key==='ArrowLeft'||e.key==='m'){ tap(false); }
   else if(e.key==='Backspace'){ e.preventDefault(); undo(); }
