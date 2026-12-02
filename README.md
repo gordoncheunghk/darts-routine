@@ -1,4 +1,4 @@
-# Darts Routine
+# Darts practices counter
 
 飞镖固定套路练习记录器，单文件 PWA，iPad / 手机浏览器直接用。
 
@@ -7,7 +7,7 @@
 ## 练什么
 
 - **Doubles** 21 个：D20 D10 D5 D19 D18 D9 D17 D16 D8 D4 D2 D1 D15 D14 D7 D13 D12 D6 D3 D11 DBULL
-- **Triples** 20 个：T20 → T1
+- **Triples** 21 个：T20 → T1 → BULL
 - **单倍 · 大格**（外圈大块）21 个：S20 → S1 → BULL（25 外牛）
 - **单倍 · 小格**（内圈小块，i = inner）21 个：S20i → S1i → DBULL（50 内牛）
 
