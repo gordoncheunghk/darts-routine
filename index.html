@@ -85,6 +85,18 @@ textarea{width:100%;height:180px;margin:12px 0;background:#0e151d;color:#a9bccf;
 #trendp{position:fixed;inset:0;background:#0b0f14;z-index:40;display:none;flex-direction:column;
   padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));overflow:auto}
 #trendp.open{display:flex}
+#histp{position:fixed;inset:0;background:#0b0f14;z-index:45;display:none;flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));overflow:auto}
+#histp.open{display:flex}
+.hrow{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.hrow h1{font-size:16px;margin:0}
+#hsum{font-size:12px;color:#7f8fa6;margin:4px 0 10px}
+.hitem{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid #16202b;font-size:13px}
+.hitem b{font-size:14px;font-weight:700}
+.hitem .tag{font-size:11px;color:#7f8fa6;background:#151d27;padding:2px 6px;border-radius:5px;margin-left:6px}
+.hitem .r{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.hitem .r small{display:block;color:#5f7085;font-weight:400;font-size:11px}
+#hdetail{display:none}
 #trendp h1{font-size:16px;margin:4px 0 2px}
 .tseg{display:flex;gap:8px;margin:12px 0 8px}
 .tseg button{flex:1;padding:9px 0;border-radius:10px;border:0;background:#1a2431;color:#8b9cb0;font-weight:700;font-size:13px}
@@ -113,10 +125,11 @@ svg{display:block;width:100%;height:auto}
     <button class="btn-m" id="pause">暂停</button>
   </div>
   <div id="bar2">
-    <button class="btn-b" id="skip">跳过此号</button>
+    <button class="btn-b" id="skip">跳过</button>
     <button class="btn-b" id="undo">撤销</button>
     <button class="btn-b" id="cfg">选择</button>
     <button class="btn-b" id="trend">📈</button>
+    <button class="btn-b" id="hist">📚</button>
   </div>
   <div id="stage">
     <div id="cur">D20</div>
@@ -145,6 +158,11 @@ svg{display:block;width:100%;height:auto}
     <div class="picks" id="picks"></div>
     <div class="row" style="margin-bottom:6px"><span>每个号码命中几次才换号</span></div>
     <div id="seg"></div>
+    <div id="custwrap" style="display:none;align-items:center;gap:8px;margin:8px 0 0;color:#9fb0c4;font-size:14px">
+      <span>自定义次数</span>
+      <input id="custn" type="number" min="1" max="30" value="3" style="width:80px;background:#1a2431;color:#e8eef6;border:1px solid #2d3d4f;border-radius:9px;padding:8px 10px;font-size:15px">
+      <button class="btn-s" id="custok">确定</button>
+    </div>
     <div class="hint">命中制：投到命中 N 次才换下一个号码，MISS 不换号。想跳走就按「跳过此号」。</div>
     <div class="row"><span>练习类型</span>
       <select id="md">
@@ -161,7 +179,11 @@ svg{display:block;width:100%;height:auto}
 </div>
 
 <div id="done">
-  <h1>本次完成</h1>
+  <div style="display:flex;align-items:center;gap:10px">
+    <h1 style="flex:1">本次完成</h1>
+    <button class="btn-s" id="dhist">📚 历史</button>
+    <button class="btn-s" id="dclose">✕</button>
+  </div>
   <div id="stat"></div>
   <div id="tbl"></div>
   <textarea id="mdout" spellcheck="false"></textarea>
@@ -189,6 +211,20 @@ svg{display:block;width:100%;height:auto}
   <input type="file" id="imp" accept=".md,text/markdown" multiple>
   <button class="wide ghost" id="clearlog" style="margin-top:10px">清空本地历史</button>
 </div>
+<div id="histp">
+  <div class="hrow"><h1>历史记录</h1><span style="flex:1"></span>
+    <button class="btn-s" id="hclose">关闭</button></div>
+  <div id="hsum"></div>
+  <div id="hlist"></div>
+  <div id="hdetail"></div>
+  <div id="hbtns">
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="wide ghost" id="hexp">导出未归档</button>
+      <button class="wide ghost" id="hexpall">全部导出</button>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -196,8 +232,8 @@ const seq = p => { const a=[]; for(let i=20;i>=1;i--) a.push(p+i); return a; };
 const ORDER = {
   doubles: ['D20','D10','D5','D19','D18','D9','D17','D16','D8','D4','D2','D1','D15','D14','D7','D13','D12','D6','D3','D11','DBULL'],
   triples: seq('T'),
-  bigsingles: seq('S'),                       // 大单倍：外圈大格
-  smallsingles: seq('S').map(t=>t+'i')        // 小单倍：内圈小格（i = inner）
+  bigsingles: seq('S').concat('BULL'),                 // 大单倍：外圈大格（BULL = 25 外牛）
+  smallsingles: seq('S').map(t=>t+'i').concat('DBULL') // 小单倍：内圈小格（DBULL = 50 内牛）
 };
 const MODE_LABEL = {doubles:'Doubles', triples:'Triples', bigsingles:'Big Singles', smallsingles:'Small Singles'};
 const MODE_TAG   = {doubles:'D', triples:'T', bigsingles:'B', smallsingles:'s'};
@@ -401,13 +437,17 @@ $('#copy').addEventListener('click',async()=>{
   try{ await navigator.clipboard.writeText(t); toast('已复制'); }
   catch(e){ $('#mdout').select(); document.execCommand('copy'); toast('已复制'); }
 });
-$('#dl').addEventListener('click',()=>{
-  const d=new Date();
-  const name = `darts_${label(S.mode).replace(/\s+/g,'')}_${iso(d)}_${hm(d)}.md`;
-  const blob=new Blob([$('#mdout').value],{type:'text/markdown'});
+function saveText(name, text){
+  const blob=new Blob([text],{type:'text/markdown'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+$('#dl').addEventListener('click',()=>{
+  const d=new Date();
+  saveText(`darts_${label(S.mode).replace(/\s+/g,'')}_${iso(d)}_${hm(d)}.md`, $('#mdout').value);
 });
+$('#dhist').addEventListener('click',()=>{ renderHist(); $('#histp').classList.add('open'); });
+$('#dclose').addEventListener('click',()=>$('#done').classList.remove('open'));
 $('#again').addEventListener('click',()=>{
   $('#done').classList.remove('open');
   S = newSession(S.mode, S.need, S.queue.slice()); startRow(); render();
@@ -422,14 +462,23 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- config ---------- */
 let picked = null, needPick = 3;
+const PRESET=[1,2,3];
 function drawSeg(){
-  $('#seg').innerHTML = [1,2,3,4,5].map(v=>`<button class="${v===needPick?'on':''}" data-v="${v}">${v} 次</button>`).join('');
-  $('#seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ needPick=parseInt(b.dataset.v,10); drawSeg(); });
+  const custom = !PRESET.includes(needPick);
+  let html = PRESET.map(v=>`<button class="${v===needPick?'on':''}" data-v="${v}">${v} 次</button>`).join('');
+  html += `<button data-c="1" class="${custom?'on':''}">${custom?needPick+' 次':'自定义'}</button>`;
+  $('#seg').innerHTML = html;
+  $('#seg').querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{
+      if(b.dataset.c){ $('#custwrap').style.display='flex'; $('#custn').value=needPick; $('#custn').focus(); return; }
+      needPick=parseInt(b.dataset.v,10); $('#custwrap').style.display='none'; drawSeg();
+    };
+  });
 }
 function openCfg(){
   const mode = S?S.mode:'doubles';
   picked = new Set(S? S.queue : ORDER[mode]);
-  needPick = S?S.need:3; drawSeg();
+  needPick = S?S.need:3; drawSeg(); $('#custwrap').style.display='none';
   $('#md').value = mode;
   drawPicks();
   $('#sheet').classList.add('open');
@@ -444,6 +493,11 @@ function drawPicks(){
   });
 }
 $('#md').addEventListener('change',()=>{ picked = new Set(ORDER[$('#md').value]); drawPicks(); });
+$('#custok').addEventListener('click',()=>{
+  const v=parseInt($('#custn').value,10);
+  if(!(v>=1&&v<=30)){ toast('请输入 1–30'); return; }
+  needPick=v; $('#custwrap').style.display='none'; drawSeg();
+});
 $('#selall').addEventListener('click',()=>{ picked = new Set(ORDER[$('#md').value]); drawPicks(); });
 $('#selnone').addEventListener('click',()=>{ picked = new Set(); drawPicks(); });
 function applyCfg(){
@@ -466,7 +520,8 @@ function entryFromSession(){
   const si=streakInfo(), d=new Date();
   return {id:d.getTime(), date:iso(d), time:hm(d), mode:S.mode, need:S.need,
     hits:si.hits, total:si.total, best:si.best, ms:activeMs(),
-    rows: S.rows.map(r=>({t:r.t, n:r.res.length, h:rowHits(r), ms:r.ms, skipped:!!r.skipped}))};
+    rows: S.rows.map(r=>({t:r.t, n:r.res.length, h:rowHits(r), b:rowStreak(r), ms:r.ms, skipped:!!r.skipped})),
+    archived:false};
 }
 function pushHis(){ const a=getHis(); a.push(entryFromSession()); setHis(a.slice(-400)); }
 function toMs(s){ s=(s||'0:0').trim(); const p=s.split(':'); return (parseInt(p[0]||0)*60+parseInt(p[1]||0))*1000; }
@@ -583,6 +638,85 @@ $('#imp').addEventListener('change', async e=>{
   setHis(a); e.target.value=''; toast('导入 '+n+' 场'); drawTrend();
 });
 $('#clearlog').addEventListener('click',()=>{ if(confirm('清空本机记录？（vault 里的 .md 不受影响）')){ setHis([]); drawTrend(); toast('已清空'); } });
+
+/* ---------- 历史记录 ---------- */
+function mdFromEntry(e){
+  const lb=label(e.mode), rows=e.rows||[];
+  const done=rows.filter(r=>!r.skipped);
+  const total=rows.reduce((a,r)=>a+(r.n||0),0), hits=rows.reduce((a,r)=>a+(r.h||0),0);
+  const avg=done.length? done.reduce((a,r)=>a+r.n,0)/done.length : 0;
+  const weak=done.filter(r=>r.n && r.h/r.n<0.34).map(r=>r.t);
+  const L=['---','type: darts-practice','date: '+e.date,'mode: '+lb,
+    'hits_per_target: '+(e.need||3),'targets: '+done.length,
+    'hit_rate: '+pct(hits,total)+'%','avg_darts_per_target: '+avg.toFixed(1),
+    'duration: '+mmss(e.ms||0),'---',''];
+  L.push(`# ${lb} 练习 — ${e.date} ${e.time.slice(0,2)}:${e.time.slice(2)}`,'');
+  L.push(`**总命中率** ${pct(hits,total)}%（${hits}/${total} 镖）　**每号平均** ${avg.toFixed(1)} 镖　**最长连中** ${e.best||0} 镖　**总用时** ${mmss(e.ms||0)}`,'');
+  L.push('| # | 目标 | 镖 | 中 | 命中率 | 最长连中 | 用时 |','|---:|:---:|---:|---:|---:|---:|---:|');
+  let n=0;
+  rows.forEach(r=>{
+    if(r.skipped){ L.push(`| - | ${r.t} | ${r.n||'–'} | ${r.n?r.h:'–'} | 跳过 | – | – |`); return; }
+    n++; L.push(`| ${n} | ${r.t} | ${r.n} | ${r.h} | ${pct(r.h,r.n)}% | ${r.b!=null?r.b:'–'} | ${mmss(r.ms||0)} |`);
+  });
+  L.push('','**弱项（<34%）** '+(weak.length?weak.join(' · '):'无'),'');
+  return L.join('\n');
+}
+function renderHist(){
+  const h=getHis().slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const un=h.filter(e=>!e.archived).length;
+  $('#hsum').innerHTML = `共 ${h.length} 场 · 未归档 <b style="color:${un?'#fbbf24':'#7f8fa6'}">${un}</b> 场`;
+  $('#hlist').innerHTML = h.length ? h.map(e=>{
+    const r=e.total? Math.round(e.hits/e.total*100):0;
+    return `<div class="hitem" data-id="${e.id}">
+      <div><b>${e.date.slice(5)} ${e.time.slice(0,2)}:${e.time.slice(2)}</b><span class="tag">${label(e.mode)}</span>${e.archived?'':'<span class="tag" style="color:#fbbf24">未归档</span>'}</div>
+      <div class="r" style="color:${col(r)}">${r}%<small>${e.total} 镖</small></div></div>`;
+  }).join('') : '<div style="color:#5f7085;font-size:13px;padding:22px 0">还没有记录。练完一场会自动存进来。</div>';
+  $('#hlist').style.display='block'; $('#hbtns').style.display='block'; $('#hdetail').style.display='none';
+  const hb=$('#hexp'); if(hb){ hb.disabled=!un; hb.style.opacity = un?1:.4; }
+  $('#hlist').querySelectorAll('.hitem').forEach(el=>el.onclick=()=>{
+    const e=getHis().find(x=>String(x.id)===el.dataset.id); if(e) showHistDetail(e);
+  });
+}
+function showHistDetail(e){
+  const md=mdFromEntry(e), rows=e.rows||[];
+  let html=`<div style="margin:4px 0 10px"><button class="btn-s" id="hback">← 返回列表</button></div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:8px">${label(e.mode)} — ${e.date} ${e.time.slice(0,2)}:${e.time.slice(2)}</div>
+    <div class="tstats"><div>命中率<b>${e.total?Math.round(e.hits/e.total*100):0}%</b></div>
+      <div>镖数<b>${e.total||0}</b></div><div>最长连中<b>${e.best||0}</b></div><div>用时<b>${mmss(e.ms||0)}</b></div></div>
+    <table><thead><tr><th>目标</th><th>镖</th><th>中</th><th>命中率</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    if(r.skipped){ html+=`<tr><td class="t">${r.t}</td><td colspan="3" style="color:#5f7085">跳过</td></tr>`; return; }
+    const q=pct(r.h,r.n);
+    html+=`<tr><td class="t">${r.t}</td><td>${r.n}</td><td>${r.h}</td><td style="color:${col(q)};font-weight:700">${q}%</td></tr>`;
+  });
+  html+='</tbody></table><textarea id="hmd" spellcheck="false"></textarea>'
+    +`<div style="display:flex;gap:8px"><button class="wide ghost" id="hcopy">复制 Markdown</button>
+      <button class="wide ghost" id="hdl2">下载 .md</button></div>
+      <div style="height:8px"></div>
+      <button class="wide ghost" id="hdel" style="color:#fca5a5">删除本场</button>`;
+  const d=$('#hdetail'); d.innerHTML=html;
+  d.style.display='block'; $('#hlist').style.display='none'; $('#hbtns').style.display='none';
+  $('#hmd').value=md;
+  $('#hback').onclick=renderHist;
+  $('#hcopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(md); toast('已复制'); }
+    catch(err){ $('#hmd').select(); document.execCommand('copy'); toast('已复制'); } };
+  $('#hdl2').onclick=()=>saveText(`darts_${label(e.mode).replace(/\s+/g,'')}_${e.date}_${e.time}.md`, md);
+  $('#hdel').onclick=()=>{ if(confirm('删除这一场？')){ setHis(getHis().filter(x=>String(x.id)!==String(e.id))); renderHist(); toast('已删除'); } };
+}
+function exportHist(onlyUn){
+  const all=getHis().slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const list=onlyUn? all.filter(e=>!e.archived) : all;
+  if(!list.length){ toast('没有要导出的'); return; }
+  const d=new Date();
+  saveText(`darts_archive_${iso(d)}_${hm(d)}.md`,
+    `# Darts 练习归档\n\n导出日期 ${iso(d)} · 共 ${list.length} 场\n\n` + list.map(mdFromEntry).join('\n'));
+  if(onlyUn){ const ids=new Set(list.map(e=>e.id)); all.forEach(e=>{ if(ids.has(e.id)) e.archived=true; }); setHis(all); renderHist(); }
+  toast('已导出 '+list.length+' 场');
+}
+$('#hist').addEventListener('click',()=>{ renderHist(); $('#histp').classList.add('open'); });
+$('#hclose').addEventListener('click',()=>$('#histp').classList.remove('open'));
+$('#hexp').addEventListener('click',()=>exportHist(true));
+$('#hexpall').addEventListener('click',()=>exportHist(false));
 
 /* ---------- boot ---------- */
 (function boot(){
