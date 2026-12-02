@@ -115,6 +115,9 @@ svg{display:block;width:100%;height:auto}
 .slist{font-size:12px;color:#8b9cb0}
 .slist div{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #16202b}
 #custn{user-select:text;-webkit-user-select:text}
+#custwrap{position:fixed;inset:0;z-index:90;background:rgba(6,10,14,.76);display:none;align-items:center;justify-content:center;padding:16px}
+#custwrap.on{display:flex}
+#custcard{background:#101820;border:1px solid #22303f;border-radius:16px;padding:14px;width:100%;max-width:330px;box-sizing:border-box}
 #keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 2px}
 .kb{height:50px;border:0;border-radius:11px;background:#1a2431;color:#e8eef6;font-size:20px;font-weight:700}
 .kb:active{background:#26313f}
@@ -169,14 +172,19 @@ svg{display:block;width:100%;height:auto}
     <div class="picks" id="picks"></div>
     <div class="row" style="margin-bottom:6px"><span>每个号码命中几次才换号</span></div>
     <div id="seg"></div>
-    <div id="custwrap" style="display:none;flex-direction:column;gap:8px;margin:8px 0 0;color:#9fb0c4;font-size:14px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span style="white-space:nowrap">自定义次数</span>
-        <div id="custdisp">3</div>
-        <button class="btn-s" id="custok" style="height:44px;padding:0 16px">确定</button>
+    <div id="custwrap">
+      <div id="custcard">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span style="color:#9fb0c4;font-size:14px;white-space:nowrap">自定义次数</span>
+          <div id="custdisp">3</div>
+        </div>
+        <div id="keypad"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="wide ghost" id="custcancel" style="flex:1;margin:0">取消</button>
+          <button class="wide" id="custok" style="flex:1;margin:0">确定</button>
+        </div>
+        <div class="hint" style="margin:8px 0 0;text-align:center">3–100 · ⌫ 删一位 · 清空 重来</div>
       </div>
-      <div id="keypad"></div>
-      <div class="hint" style="margin:0">范围 3–100 · 点数字输入，⌫ 删一位，清空 重来</div>
     </div>
     <div class="hint">命中制：投到命中 N 次才换下一个号码，MISS 不换号。想跳走就按「跳过」。<br>Cricket = 20·19·18·17·16·15 + Bull，会按当前练习类型自动换成 D／T／S。</div>
     <div class="row"><span>练习类型</span>
@@ -190,7 +198,7 @@ svg{display:block;width:100%;height:auto}
     <button class="wide" id="apply">重新开始</button>
     <div style="height:8px"></div>
     <button class="wide ghost" id="close">返回</button>
-    <div style="text-align:center;font-size:11px;color:#3d4b5c;margin-top:10px">v0.10 · Cricket 快选</div>
+    <div style="text-align:center;font-size:11px;color:#3d4b5c;margin-top:10px">v0.11 · 浮层键盘</div>
   </div>
 </div>
 
@@ -247,7 +255,7 @@ svg{display:block;width:100%;height:auto}
 const seq = p => { const a=[]; for(let i=20;i>=1;i--) a.push(p+i); return a; };
 const ORDER = {
   doubles: ['D20','D10','D5','D19','D18','D9','D17','D16','D8','D4','D2','D1','D15','D14','D7','D13','D12','D6','D3','D11','DBULL'],
-  triples: seq('T').concat('DBULL'),   // 三倍没有 T-Bull，Cricket 的 Bull 用 DBULL（50）
+  triples: seq('T').concat('BULL'),    // 三倍没有 T-Bull，Cricket 的 Bull 只记 BULL
   bigsingles: seq('S').concat('BULL'),                 // 大单倍：外圈大格（BULL = 25 外牛）
   smallsingles: seq('S').map(t=>t+'i').concat('DBULL') // 小单倍：内圈小格（DBULL = 50 内牛）
 };
@@ -491,11 +499,9 @@ function drawSeg(){
   $('#seg').querySelectorAll('button').forEach(b=>{
     b.onclick=()=>{
       if(b.dataset.c){
-        const w=$('#custwrap');
-        w.style.display='flex';
         custVal = String(customDraft!=null && customDraft!=='' ? customDraft : needPick);
         drawKeypad();
-        setTimeout(()=>{ try{ w.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} },60);
+        $('#custwrap').classList.add('on');
         return;
       }
       needPick=parseInt(b.dataset.v,10); $('#custwrap').style.display='none'; drawSeg();
@@ -505,7 +511,7 @@ function drawSeg(){
 function openCfg(){
   const mode = S?S.mode:'doubles';
   picked = new Set(S? S.queue : ORDER[mode]);
-  needPick = S?S.need:3; customDraft=null; drawSeg(); $('#custwrap').style.display='none';
+  needPick = S?S.need:3; customDraft=null; drawSeg(); $('#custwrap').classList.remove('on');
   $('#md').value = mode;
   drawPicks();
   $('#sheet').classList.add('open');
@@ -520,6 +526,7 @@ function drawPicks(){
   });
 }
 $('#md').addEventListener('change',()=>{ picked = new Set(ORDER[$('#md').value]); drawPicks(); });
+document.body.appendChild($('#custwrap'));   // 挪到 body，避免被面板的 overflow 裁切
 function drawKeypad(){
   const keys=['1','2','3','4','5','6','7','8','9','⌫','0','清空'];
   $('#keypad').innerHTML = keys.map(k=>`<button class="kb" data-k="${k}">${k}</button>`).join('');
@@ -535,11 +542,12 @@ function drawKeypad(){
   });
   $('#custdisp').textContent = custVal||'–';
 }
+$('#custcancel').addEventListener('click',()=>{ $('#custwrap').classList.remove('on'); });
 $('#custok').addEventListener('click',()=>{
   const raw=String(custVal||'').trim();
   const v=parseInt(raw,10);
   if(!/^\d+$/.test(raw) || !(v>=3&&v<=100)){ customDraft=raw; toast('请输入 3–100'); return; }
-  needPick=v; customDraft=null; $('#custwrap').style.display='none'; drawSeg();
+  needPick=v; customDraft=null; $('#custwrap').classList.remove('on'); drawSeg();
 });
 const CRICKET_NUMS=['20','19','18','17','16','15'];
 function cricketSet(mode){
