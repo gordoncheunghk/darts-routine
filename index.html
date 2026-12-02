@@ -35,7 +35,11 @@ body{
 #cur{font-size:clamp(88px,26vw,190px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 #cur.hit{color:#22c55e}
 #cur.miss{color:#ef4444}
-#dots{display:flex;gap:10px;height:20px;align-items:center}
+#dots{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:min(92vw,420px);min-height:16px}
+#dots.sm{gap:6px}
+#dots.sm .dot{width:9px;height:9px}
+#dots.xs{gap:4px}
+#dots.xs .dot{width:7px;height:7px}
 .dot{width:16px;height:16px;border-radius:50%;background:#233040;border:1px solid #2d3d4f}
 .dot.h{background:#22c55e;border-color:#22c55e}
 #meta{color:#7f8fa6;font-size:14px;font-variant-numeric:tabular-nums}
@@ -110,6 +114,7 @@ svg{display:block;width:100%;height:auto}
 .tstats b{display:block;color:#e8eef6;font-size:17px;font-variant-numeric:tabular-nums}
 .slist{font-size:12px;color:#8b9cb0}
 .slist div{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #16202b}
+#custn{user-select:text;-webkit-user-select:text}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:#22c55e;color:#04140a;font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;z-index:50;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -160,7 +165,7 @@ svg{display:block;width:100%;height:auto}
     <div id="seg"></div>
     <div id="custwrap" style="display:none;align-items:center;gap:8px;margin:8px 0 0;color:#9fb0c4;font-size:14px">
       <span>自定义次数</span>
-      <input id="custn" type="number" min="1" max="30" value="3" style="width:80px;background:#1a2431;color:#e8eef6;border:1px solid #2d3d4f;border-radius:9px;padding:8px 10px;font-size:15px">
+      <input id="custn" type="number" inputmode="numeric" min="3" max="100" value="3" style="width:92px;background:#1a2431;color:#e8eef6;border:1px solid #2d3d4f;border-radius:9px;padding:8px 10px;font-size:16px">
       <button class="btn-s" id="custok">确定</button>
     </div>
     <div class="hint">命中制：投到命中 N 次才换下一个号码，MISS 不换号。想跳走就按「跳过此号」。</div>
@@ -297,7 +302,9 @@ function render(){
   const hits = cur? rowHits(cur) : 0;
   let dots = '';
   for(let k=0;k<S.need;k++) dots += `<span class="dot ${k<hits?'h':''}"></span>`;
-  $('#dots').innerHTML = dots;
+  const dl=$('#dots');
+  dl.className = S.need>40 ? 'xs' : S.need>14 ? 'sm' : '';
+  dl.innerHTML = dots;
   $('#meta').textContent = finished ? '已完成'
     : `第 ${Math.min(S.i+1,S.queue.length)} 号 · 投 ${cur?cur.res.length:0} 镖 · 命中 ${hits}/${S.need}`;
 
@@ -461,7 +468,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- config ---------- */
-let picked = null, needPick = 3;
+let picked = null, needPick = 3, customDraft = null;
 const PRESET=[1,2,3];
 function drawSeg(){
   const custom = !PRESET.includes(needPick);
@@ -470,7 +477,13 @@ function drawSeg(){
   $('#seg').innerHTML = html;
   $('#seg').querySelectorAll('button').forEach(b=>{
     b.onclick=()=>{
-      if(b.dataset.c){ $('#custwrap').style.display='flex'; $('#custn').value=needPick; $('#custn').focus(); return; }
+      if(b.dataset.c){
+        const w=$('#custwrap'), inp=$('#custn');
+        w.style.display='flex';
+        inp.value = customDraft!=null && customDraft!=='' ? customDraft : needPick;
+        setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} w.scrollIntoView({block:'center',behavior:'smooth'}); },60);
+        return;
+      }
       needPick=parseInt(b.dataset.v,10); $('#custwrap').style.display='none'; drawSeg();
     };
   });
@@ -478,7 +491,7 @@ function drawSeg(){
 function openCfg(){
   const mode = S?S.mode:'doubles';
   picked = new Set(S? S.queue : ORDER[mode]);
-  needPick = S?S.need:3; drawSeg(); $('#custwrap').style.display='none';
+  needPick = S?S.need:3; customDraft=null; drawSeg(); $('#custwrap').style.display='none';
   $('#md').value = mode;
   drawPicks();
   $('#sheet').classList.add('open');
@@ -494,10 +507,13 @@ function drawPicks(){
 }
 $('#md').addEventListener('change',()=>{ picked = new Set(ORDER[$('#md').value]); drawPicks(); });
 $('#custok').addEventListener('click',()=>{
-  const v=parseInt($('#custn').value,10);
-  if(!(v>=1&&v<=30)){ toast('请输入 1–30'); return; }
-  needPick=v; $('#custwrap').style.display='none'; drawSeg();
+  const raw=String($('#custn').value).trim();
+  const v=parseInt(raw,10);
+  if(!/^\d+$/.test(raw) || !(v>=3&&v<=100)){ customDraft=raw; toast('请输入 3–100'); return; }
+  needPick=v; customDraft=null; $('#custwrap').style.display='none'; drawSeg();
 });
+$('#custn').addEventListener('input',e=>{ customDraft=e.target.value; });
+$('#custn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#custok').click(); } });
 $('#selall').addEventListener('click',()=>{ picked = new Set(ORDER[$('#md').value]); drawPicks(); });
 $('#selnone').addEventListener('click',()=>{ picked = new Set(); drawPicks(); });
 function applyCfg(){
