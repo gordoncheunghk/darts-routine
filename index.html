@@ -162,7 +162,8 @@ svg{display:block;width:100%;height:auto}
   <div class="panel">
     <div style="display:flex;align-items:center;margin:0 0 12px">
       <h2 style="margin:0">本场号码</h2><span style="flex:1"></span>
-      <button class="btn-s" id="selall">全选</button>
+      <button class="btn-s" id="selcricket">Cricket</button>
+      <button class="btn-s" id="selall" style="margin-left:8px">全选</button>
       <button class="btn-s" id="selnone" style="margin-left:8px">全撤</button>
     </div>
     <div class="picks" id="picks"></div>
@@ -177,7 +178,7 @@ svg{display:block;width:100%;height:auto}
       <div id="keypad"></div>
       <div class="hint" style="margin:0">范围 3–100 · 点数字输入，⌫ 删一位，清空 重来</div>
     </div>
-    <div class="hint">命中制：投到命中 N 次才换下一个号码，MISS 不换号。想跳走就按「跳过此号」。</div>
+    <div class="hint">命中制：投到命中 N 次才换下一个号码，MISS 不换号。想跳走就按「跳过」。<br>Cricket = 20·19·18·17·16·15 + Bull，会按当前练习类型自动换成 D／T／S。</div>
     <div class="row"><span>练习类型</span>
       <select id="md">
         <option value="doubles">Doubles（双倍）</option>
@@ -246,7 +247,7 @@ svg{display:block;width:100%;height:auto}
 const seq = p => { const a=[]; for(let i=20;i>=1;i--) a.push(p+i); return a; };
 const ORDER = {
   doubles: ['D20','D10','D5','D19','D18','D9','D17','D16','D8','D4','D2','D1','D15','D14','D7','D13','D12','D6','D3','D11','DBULL'],
-  triples: seq('T'),
+  triples: seq('T').concat('DBULL'),   // 三倍没有 T-Bull，Cricket 的 Bull 用 DBULL（50）
   bigsingles: seq('S').concat('BULL'),                 // 大单倍：外圈大格（BULL = 25 外牛）
   smallsingles: seq('S').map(t=>t+'i').concat('DBULL') // 小单倍：内圈小格（DBULL = 50 内牛）
 };
@@ -539,6 +540,17 @@ $('#custok').addEventListener('click',()=>{
   const v=parseInt(raw,10);
   if(!/^\d+$/.test(raw) || !(v>=3&&v<=100)){ customDraft=raw; toast('请输入 3–100'); return; }
   needPick=v; customDraft=null; $('#custwrap').style.display='none'; drawSeg();
+});
+const CRICKET_NUMS=['20','19','18','17','16','15'];
+function cricketSet(mode){
+  return new Set(ORDER[mode].filter(t=>{
+    const m=t.match(/^[DST](\d+)i?$/);
+    if(m) return CRICKET_NUMS.includes(m[1]);
+    return /BULL$/i.test(t);
+  }));
+}
+$('#selcricket').addEventListener('click',()=>{
+  picked = cricketSet($('#md').value); drawPicks(); toast('已选 Cricket 号');
 });
 $('#selall').addEventListener('click',()=>{ picked = new Set(ORDER[$('#md').value]); drawPicks(); });
 $('#selnone').addEventListener('click',()=>{ picked = new Set(); drawPicks(); });
