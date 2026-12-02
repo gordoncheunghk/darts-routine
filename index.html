@@ -17,11 +17,17 @@ body{
   overscroll-behavior:none;user-select:none;-webkit-user-select:none;
 }
 #app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:#7f8fa6}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 12px 4px;font-size:13px;color:#7f8fa6}
 #bar .grow{flex:1}
-#bar b{color:#e8eef6;font-variant-numeric:tabular-nums}
+#bar b{color:#e8eef6;font-variant-numeric:tabular-nums;font-size:17px}
+#bar b.paused{color:#fbbf24}
+#bar2{display:flex;gap:8px;padding:2px 12px 8px}
 .btn-s{background:#1b2430;color:#cfdae8;border:0;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:600}
 .btn-s:active{background:#26313f}
+.btn-b{flex:1;height:46px;border:0;border-radius:12px;background:#1b2430;color:#cfdae8;font-size:15px;font-weight:700}
+.btn-b:active{background:#26313f}
+.btn-b.warn{color:#fca5a5}
+.btn-b.paused{background:#3a2a12;color:#fbbf24}
 #stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:0}
 #cur{font-size:clamp(88px,26vw,190px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 #cur.hit{color:#22c55e}
@@ -29,21 +35,19 @@ body{
 #dots{display:flex;gap:10px;height:20px;align-items:center}
 .dot{width:16px;height:16px;border-radius:50%;background:#233040;border:1px solid #2d3d4f}
 .dot.h{background:#22c55e;border-color:#22c55e}
-.dot.m{background:#ef4444;border-color:#ef4444}
 #meta{color:#7f8fa6;font-size:14px;font-variant-numeric:tabular-nums}
-#grid{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:8px 12px 2px}
-.chip{font-size:11px;padding:3px 6px;border-radius:6px;background:#151d27;color:#5f7085;font-variant-numeric:tabular-nums}
-.chip.done{color:#0b0f14;font-weight:700}
 #mid{display:flex;gap:26px;justify-content:center;margin:14px 0 4px;font-variant-numeric:tabular-nums}
-#mid div{text-align:center;min-width:76px}
+#mid div{text-align:center;min-width:80px}
 #mid b{display:block;font-size:22px;color:#cfdae8;line-height:1.15}
 #mid span{font-size:11px;color:#5f7085;letter-spacing:.02em}
-#grid{margin-top:auto}
+#grid{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:8px 12px 2px;margin-top:auto}
+.chip{font-size:11px;padding:3px 6px;border-radius:6px;background:#151d27;color:#5f7085;font-variant-numeric:tabular-nums}
 #pad{display:flex;gap:10px;padding:8px 12px 14px}
-#pad button{flex:1;height:clamp(84px,17vh,130px);border:0;border-radius:20px;font-size:clamp(22px,4.2vw,30px);font-weight:800;letter-spacing:.04em;color:#06110a}
+#pad button{flex:1;height:clamp(84px,17vh,130px);border:0;border-radius:20px;font-size:clamp(22px,4.2vw,30px);font-weight:800;letter-spacing:.04em}
 #hit{background:linear-gradient(180deg,#2ee06a,#16a34a);color:#04140a}
 #miss{background:linear-gradient(180deg,#f87171,#dc2626);color:#1a0404}
 #pad button:active{filter:brightness(.9);transform:scale(.985)}
+#pad.paused button{opacity:.3}
 /* picker */
 .sheet{position:fixed;inset:0;background:rgba(4,7,10,.72);display:none;align-items:flex-end;z-index:20}
 .sheet.open{display:flex}
@@ -53,6 +57,7 @@ body{
 .pick{padding:10px 13px;border-radius:11px;background:#1a2431;color:#8b9cb0;font-weight:700;font-size:15px;border:1px solid transparent}
 .pick.on{background:#1e3a2a;color:#4ade80;border-color:#22c55e}
 .row{display:flex;align-items:center;justify-content:space-between;margin:10px 0 14px;color:#9fb0c4;font-size:14px}
+.hint{font-size:12px;color:#5f7085;line-height:1.5;margin:-6px 0 14px}
 select{background:#1a2431;color:#e8eef6;border:1px solid #2d3d4f;border-radius:9px;padding:8px 10px;font-size:15px}
 .wide{width:100%;padding:15px;border-radius:13px;border:0;font-size:16px;font-weight:700;background:#2ee06a;color:#04140a}
 .wide.ghost{background:#1b2430;color:#cfdae8}
@@ -71,10 +76,10 @@ td.t{font-weight:700;text-align:left}
 .bar i{display:block;height:100%;background:#22c55e}
 textarea{width:100%;height:180px;margin:12px 0;background:#0e151d;color:#a9bccf;border:1px solid #1c2632;
   border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;user-select:text;-webkit-user-select:text}
-.ico{padding:6px 9px;font-size:15px;line-height:1}
-#seg{display:flex;gap:7px;margin:0 0 16px}
+#seg{display:flex;gap:7px;margin:0 0 6px}
 #seg button{flex:1;padding:12px 0;border-radius:11px;border:1px solid transparent;background:#1a2431;color:#8b9cb0;font-weight:700;font-size:15px}
 #seg button.on{background:#1e3a2a;color:#4ade80;border-color:#22c55e}
+/* trend */
 #trendp{position:fixed;inset:0;background:#0b0f14;z-index:40;display:none;flex-direction:column;
   padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));overflow:auto}
 #trendp.open{display:flex}
@@ -103,20 +108,23 @@ svg{display:block;width:100%;height:auto}
     <span id="pgs">0/0</span>
     <span class="grow"></span>
     <b id="clock">0:00</b>
-    <button class="btn-s ico" id="trend">📈</button>
-    <button class="btn-s" id="skip">跳过</button>
-    <button class="btn-s" id="undo">撤销</button>
-    <button class="btn-s" id="cfg">选择</button>
+    <button class="btn-s" id="pause">暂停</button>
+  </div>
+  <div id="bar2">
+    <button class="btn-b" id="skip">跳过此号</button>
+    <button class="btn-b" id="undo">撤销</button>
+    <button class="btn-b" id="cfg">选择</button>
+    <button class="btn-b" id="trend">📈</button>
   </div>
   <div id="stage">
     <div id="cur">D20</div>
     <div id="dots"></div>
-    <div id="meta">第 1 号 · 连中 0</div>
+    <div id="meta">第 1 号 · 投 0 镖 · 命中 0/3</div>
   </div>
   <div id="mid">
     <div><b id="rate">–</b><span>本场命中率</span></div>
+    <div><b id="avg">–</b><span>每号平均镖数</span></div>
     <div><b id="best">0</b><span>最长连中</span></div>
-    <div><b id="last">–</b><span>上一号</span></div>
   </div>
   <div id="grid"></div>
   <div id="pad">
@@ -129,8 +137,9 @@ svg{display:block;width:100%;height:auto}
   <div class="panel">
     <h2>本场号码（点一下取消／恢复）</h2>
     <div class="picks" id="picks"></div>
-    <div class="row" style="margin-bottom:6px"><span>每个号码投几镖</span></div>
+    <div class="row" style="margin-bottom:6px"><span>每个号码命中几次才换号</span></div>
     <div id="seg"></div>
+    <div class="hint">命中制：投到命中 N 次才换下一个号码，MISS 不换号。想跳走就按「跳过此号」。</div>
     <div class="row"><span>练习类型</span>
       <select id="md">
         <option value="doubles">Doubles（双倍）</option>
@@ -154,6 +163,7 @@ svg{display:block;width:100%;height:auto}
   <div style="height:8px"></div>
   <button class="wide ghost" id="again">再来一场</button>
 </div>
+
 <div id="trendp">
   <div style="display:flex;align-items:center;gap:10px">
     <h1>跨场次趋势</h1><span style="flex:1"></span>
@@ -178,21 +188,33 @@ const ORDER = {
   doubles: ['D20','D10','D5','D19','D18','D9','D17','D16','D8','D4','D2','D1','D15','D14','D7','D13','D12','D6','D3','D11','DBULL'],
   triples: ['T20','T19','T18','T17','T16','T15','T14','T13','T12','T11','T10','T9','T8','T7','T6','T5','T4','T3','T2','T1']
 };
-const LS = 'dartsRoutine.v1';
+const LS = 'dartsRoutine.v2';
 const $ = s => document.querySelector(s);
 let S = null, tick = null;
 
-function newSession(mode, darts, picked){
-  const all = ORDER[mode];
-  const queue = all.filter(t => picked.includes(t));
-  return {mode, darts, queue, i:0, rows:[], cur:null, startedAt:null, fin:false, t:Date.now()};
+/* 命中制：每号投到命中 need 次换号；虚拟时钟支持暂停 */
+function newSession(mode, need, picked){
+  const queue = ORDER[mode].filter(t => picked.includes(t));
+  return {mode, need, queue, i:0, rows:[], cur:null, fin:false,
+          startedAt:null, clock:0, lastTick:0, running:false, paused:false};
 }
-function startRow(){ S.cur = {t:S.queue[S.i], res:[], ms:0, skipped:false, t0:Date.now()}; }
+function startRow(){ S.cur = {t:S.queue[S.i], res:[], ms:0, skipped:false, s0:activeMs()}; }
 function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
 function load(){
   try{ const r = JSON.parse(localStorage.getItem(LS)||'null');
-    if(r && r.queue && Array.isArray(r.queue) && r.queue.length) return r; }catch(e){}
+    if(r && r.queue && Array.isArray(r.queue) && r.queue.length && r.need) return r; }catch(e){}
   return null;
+}
+function activeMs(){
+  if(!S || !S.startedAt) return 0;
+  return S.clock + (S.running ? Date.now() - S.lastTick : 0);
+}
+function startClock(){ if(!S.startedAt){ S.startedAt=Date.now(); S.lastTick=Date.now(); S.running=true; S.clock=0; } }
+function togglePause(){
+  if(!S || S.fin) return;
+  if(S.running){ S.clock += Date.now()-S.lastTick; S.running=false; S.paused=true; }
+  else { S.lastTick=Date.now(); S.running=true; S.paused=false; }
+  render();
 }
 function streakInfo(){
   const seq = [];
@@ -202,6 +224,7 @@ function streakInfo(){
   seq.forEach(x=>{ if(x){cur++; if(cur>best)best=cur;} else cur=0; });
   return {cur, best, total:seq.length, hits:seq.filter(Boolean).length};
 }
+function rowHits(r){ return r.res.filter(Boolean).length; }
 function rowStreak(r){ let c=0,b=0; r.res.forEach(x=>{ if(x){c++;if(c>b)b=c;} else c=0; }); return b; }
 function pct(h,n){ return n ? Math.round(h/n*100) : 0; }
 function mmss(ms){ const s=Math.max(0,Math.round(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
@@ -209,62 +232,64 @@ function mmss(ms){ const s=Math.max(0,Math.round(ms/1000)); return Math.floor(s/
 function render(){
   if(!S) return;
   $('#lbl').textContent = S.mode==='doubles' ? 'Doubles' : 'Triples';
-  const doneN = S.rows.length;
   $('#pgs').textContent = Math.min(S.i+1, S.queue.length) + '/' + S.queue.length;
   const si = streakInfo();
-  $('#clock').textContent = S.startedAt ? mmss(Date.now()-S.startedAt) : '0:00';
-
-  if(S.fin || S.i >= S.queue.length){ $('#cur').textContent='✔'; }
-  else $('#cur').textContent = S.queue[S.i];
-
-  const cur = S.cur;
-  $('#dots').innerHTML = (cur?cur.res:[]).map(x=>`<span class="dot ${x?'h':'m'}"></span>`).join('') +
-    Array.from({length: Math.max(0,S.darts-(cur?cur.res.length:0))}).map(()=>'<span class="dot"></span>').join('');
-
-  const lastRow = S.rows[S.rows.length-1];
-  $('#rate').textContent = si.total? pct(si.hits,si.total)+'%' : '–';
-  $('#best').textContent = si.best;
-  $('#last').textContent = lastRow ? (lastRow.skipped?'跳过':lastRow.res.filter(Boolean).length+'/'+lastRow.res.length) : '–';
-  const hitN = cur?cur.res.filter(Boolean).length:0;
-  $('#meta').textContent = S.i+S.queue.length===S.queue.length && S.fin ? '已完成'
-    : `第 ${Math.min(S.i+1,S.queue.length)} 号 · 本号 ${hitN}/${cur?cur.res.length:0} · 连中 ${si.cur}`;
-
-  // progress chips: rows + current
-  const chips = S.rows.map(r=>{
-    const h=r.res.filter(Boolean).length, n=r.res.length;
-    const cls = r.skipped ? '' : 'done';
-    const bg = r.skipped ? '#151d27' : `rgba(34,197,94,${0.15+0.75*(n?h/n:0)})`;
-    return `<span class="chip ${cls}" style="background:${bg}">${r.t} ${r.skipped?'–':h+'/'+n}</span>`;
-  }).join('');
-  $('#grid').innerHTML = chips;
+  const el=$('#clock');
+  el.textContent = mmss(activeMs());
+  el.classList.toggle('paused', !!S.paused && !S.fin);
+  $('#pause').textContent = S.paused ? '继续' : '暂停';
+  $('#pause').classList.toggle('paused', !!S.paused);
+  $('#pad').classList.toggle('paused', !!S.paused || S.fin);
 
   const finished = S.fin || S.i >= S.queue.length;
-  $('#hit').disabled = finished; $('#miss').disabled = finished;
-  $('#hit').style.opacity = finished?.35:1; $('#miss').style.opacity = finished?.35:1;
+  $('#cur').textContent = finished ? '✔' : S.queue[S.i];
+
+  const cur = S.cur;
+  const hits = cur? rowHits(cur) : 0;
+  let dots = '';
+  for(let k=0;k<S.need;k++) dots += `<span class="dot ${k<hits?'h':''}"></span>`;
+  $('#dots').innerHTML = dots;
+  $('#meta').textContent = finished ? '已完成'
+    : `第 ${Math.min(S.i+1,S.queue.length)} 号 · 投 ${cur?cur.res.length:0} 镖 · 命中 ${hits}/${S.need}`;
+
+  const done = S.rows.filter(r=>!r.skipped);
+  const avgDarts = done.length ? (done.reduce((a,r)=>a+r.res.length,0)/done.length) : 0;
+  $('#rate').textContent = si.total? pct(si.hits,si.total)+'%' : '–';
+  $('#avg').textContent = done.length? avgDarts.toFixed(1) : '–';
+  $('#best').textContent = si.best;
+
+  $('#grid').innerHTML = S.rows.map(r=>{
+    const h=rowHits(r), n=r.res.length;
+    const bg = r.skipped ? '#151d27' : `rgba(34,197,94,${0.15+0.75*(n?h/n:0)})`;
+    const fg = r.skipped ? '#5f7085' : '#0b0f14';
+    return `<span class="chip" style="background:${bg};color:${fg};font-weight:700">${r.t} ${r.skipped?'跳过':n+'镖'}</span>`;
+  }).join('');
+
+  $('#hit').disabled = finished || S.paused;
+  $('#miss').disabled = finished || S.paused;
   save();
 }
 
 function tap(h){
-  if(!S || S.fin) return;
+  if(!S || S.fin || S.paused) return;
+  startClock();
   if(!S.cur) startRow();
-  if(!S.startedAt) S.startedAt = Date.now();
-  if(S.cur.res.length >= S.darts){ finishRow(false); if(S.fin) return; startRow(); }
   S.cur.res.push(h);
   const el=$('#cur'); el.classList.remove('hit','miss'); void el.offsetWidth;
   el.classList.add(h?'hit':'miss');
   setTimeout(()=>el.classList.remove('hit','miss'),180);
-  if(S.cur.res.length >= S.darts) finishRow(false);
+  if(rowHits(S.cur) >= S.need) finishRow(false);
   render();
 }
 function finishRow(skipped){
   if(!S.cur) return;
-  S.cur.ms = Date.now() - S.cur.t0;
+  S.cur.ms = Math.max(0, activeMs() - S.cur.s0);
   S.cur.skipped = !!skipped;
   S.rows.push(S.cur); S.cur=null; S.i++;
-  if(S.i >= S.queue.length){ end(); }
+  if(S.i >= S.queue.length) end();
 }
 function end(){
-  S.fin = true; S.cur = null;
+  S.fin = true; S.cur = null; S.running=false;
   try{ pushHis(); }catch(e){}
   if(tick){ clearInterval(tick); tick=null; }
   showSummary(); save();
@@ -274,7 +299,7 @@ function undo(){
   if(S.cur && S.cur.res.length){ S.cur.res.pop(); }
   else if(S.rows.length){
     const r = S.rows.pop(); S.i--; S.fin=false;
-    S.cur = {t:r.t, res:r.res, ms:r.ms, skipped:r.skipped, t0:Date.now()-r.ms};
+    S.cur = {t:r.t, res:r.res.slice(), ms:r.ms, skipped:false, s0:activeMs()-r.ms};
   }
   render();
 }
@@ -282,37 +307,39 @@ function undo(){
 /* ---------- summary ---------- */
 function mdText(){
   const si = streakInfo();
-  const totalMs = S.startedAt ? (Date.now()-S.startedAt) : 0;
+  const totalMs = activeMs();
   const d = new Date();
-  const date = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const hh = String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+  const date = iso(d), hh = hm(d);
   const label = S.mode==='doubles'?'Doubles':'Triples';
-  const rows = S.rows.filter(r=>!r.skipped);
-  const weak = rows.filter(r=>r.res.length && r.res.filter(Boolean).length/r.res.length < 0.34)
-                   .map(r=>r.t);
+  const done = S.rows.filter(r=>!r.skipped);
+  const avg = done.length ? (done.reduce((a,r)=>a+r.res.length,0)/done.length) : 0;
+  const weak = done.filter(r=>r.res.length && rowHits(r)/r.res.length < 0.34).map(r=>r.t);
   const L = [];
   L.push('---');
   L.push('type: darts-practice');
   L.push('date: '+date);
   L.push('mode: '+label);
-  L.push('darts_per_target: '+S.darts);
-  L.push('targets: '+rows.length);
+  L.push('hits_per_target: '+S.need);
+  L.push('targets: '+done.length);
   L.push('hit_rate: '+pct(si.hits, si.total)+'%');
+  L.push('avg_darts_per_target: '+avg.toFixed(1));
+  L.push('duration: '+mmss(totalMs));
   L.push('---');
   L.push('');
   L.push(`# ${label} 练习 — ${date} ${hh.slice(0,2)}:${hh.slice(2)}`);
   L.push('');
-  L.push(`**总命中率** ${pct(si.hits,si.total)}%（${si.hits}/${si.total} 镖）　**最长连中** ${si.best} 镖　**总用时** ${mmss(totalMs)}`);
+  L.push(`**总命中率** ${pct(si.hits,si.total)}%（${si.hits}/${si.total} 镖）　**每号平均** ${avg.toFixed(1)} 镖　**最长连中** ${si.best} 镖　**总用时** ${mmss(totalMs)}`);
   L.push('');
   L.push('| # | 目标 | 镖 | 中 | 命中率 | 最长连中 | 用时 |');
   L.push('|---:|:---:|---:|---:|---:|---:|---:|');
   let n=0;
   S.rows.forEach(r=>{
     if(r.skipped){
-      const h0=r.res.filter(Boolean).length;
-      L.push(`| - | ${r.t} | ${r.res.length||'–'} | ${r.res.length?h0:'–'} | 跳过 | – | – |`); return; }
+      L.push(`| - | ${r.t} | ${r.res.length||'–'} | ${r.res.length?rowHits(r):'–'} | 跳过 | – | – |`);
+      return;
+    }
     n++;
-    const h=r.res.filter(Boolean).length;
+    const h=rowHits(r);
     L.push(`| ${n} | ${r.t} | ${r.res.length} | ${h} | ${pct(h,r.res.length)}% | ${rowStreak(r)} | ${mmss(r.ms)} |`);
   });
   L.push('');
@@ -322,16 +349,18 @@ function mdText(){
 }
 function showSummary(){
   const si = streakInfo();
-  const totalMs = S.startedAt ? (Date.now()-S.startedAt) : 0;
+  const totalMs = activeMs();
+  const done = S.rows.filter(r=>!r.skipped);
+  const avg = done.length ? (done.reduce((a,r)=>a+r.res.length,0)/done.length) : 0;
   $('#stat').innerHTML = `
     <div>命中率<b>${pct(si.hits,si.total)}%</b></div>
     <div>命中 / 总镖<b>${si.hits} / ${si.total}</b></div>
-    <div>最长连中<b>${si.best}</b></div>
+    <div>每号平均<b>${avg.toFixed(1)} 镖</b></div>
     <div>用时<b>${mmss(totalMs)}</b></div>`;
   let html = '<table><thead><tr><th>目标</th><th>镖</th><th>中</th><th>命中率</th><th></th></tr></thead><tbody>';
   S.rows.forEach(r=>{
     if(r.skipped){ html += `<tr><td class="t">${r.t}</td><td colspan="3" style="color:#5f7085">跳过</td><td></td></tr>`; return; }
-    const h=r.res.filter(Boolean).length, p=pct(h,r.res.length);
+    const h=rowHits(r), p=pct(h,r.res.length);
     const col = p>=67?'#22c55e':p>=34?'#f59e0b':'#ef4444';
     html += `<tr><td class="t">${r.t}</td><td>${r.res.length}</td><td>${h}</td>
       <td style="color:${col};font-weight:700">${p}%</td>
@@ -347,6 +376,7 @@ function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show')
 /* ---------- events ---------- */
 $('#hit').addEventListener('click',()=>tap(true));
 $('#miss').addEventListener('click',()=>tap(false));
+$('#pause').addEventListener('click',togglePause);
 $('#undo').addEventListener('click',undo);
 $('#skip').addEventListener('click',()=>{ if(!S||S.fin)return; const t=S.cur?S.cur.t:''; finishRow(true); render(); toast('已跳过 '+t); });
 $('#cfg').addEventListener('click',openCfg);
@@ -358,35 +388,34 @@ $('#copy').addEventListener('click',async()=>{
   catch(e){ $('#mdout').select(); document.execCommand('copy'); toast('已复制'); }
 });
 $('#dl').addEventListener('click',()=>{
-  const d=new Date(), date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const hh = String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
-  const name = `darts_${S.mode==='doubles'?'Doubles':'Triples'}_${date}_${hh}.md`;
+  const d=new Date();
+  const name = `darts_${S.mode==='doubles'?'Doubles':'Triples'}_${iso(d)}_${hm(d)}.md`;
   const blob=new Blob([$('#mdout').value],{type:'text/markdown'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 });
 $('#again').addEventListener('click',()=>{
   $('#done').classList.remove('open');
-  const picked = S.queue.slice();
-  S = newSession(S.mode, S.darts, picked); startRow(); render();
-  if(!tick) tick=setInterval(()=>{ if(S && S.startedAt && !S.fin) $('#clock').textContent = mmss(Date.now()-S.startedAt); },1000);
+  S = newSession(S.mode, S.need, S.queue.slice()); startRow(); render();
+  if(!tick) tick=setInterval(()=>{ if(S && !S.fin) $('#clock').textContent = mmss(activeMs()); },1000);
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='h'){ tap(true); }
   else if(e.key==='ArrowLeft'||e.key==='m'){ tap(false); }
   else if(e.key==='Backspace'){ e.preventDefault(); undo(); }
+  else if(e.key===' '){ e.preventDefault(); togglePause(); }
 });
 
 /* ---------- config ---------- */
-let picked = null, dartsPick = 3;
+let picked = null, needPick = 3;
 function drawSeg(){
-  $('#seg').innerHTML = [1,2,3,4,5,6].map(v=>`<button class="${v===dartsPick?'on':''}" data-v="${v}">${v}镖</button>`).join('');
-  $('#seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ dartsPick=parseInt(b.dataset.v,10); drawSeg(); });
+  $('#seg').innerHTML = [1,2,3,4,5].map(v=>`<button class="${v===needPick?'on':''}" data-v="${v}">${v} 次</button>`).join('');
+  $('#seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ needPick=parseInt(b.dataset.v,10); drawSeg(); });
 }
 function openCfg(){
   const mode = S?S.mode:'doubles';
   picked = new Set(S? S.queue : ORDER[mode]);
-  dartsPick = S?S.darts:3; drawSeg();
+  needPick = S?S.need:3; drawSeg();
   $('#md').value = mode;
   drawPicks();
   $('#sheet').classList.add('open');
@@ -402,13 +431,13 @@ function drawPicks(){
 }
 $('#md').addEventListener('change',()=>{ picked = new Set(ORDER[$('#md').value]); drawPicks(); });
 function applyCfg(){
-  const mode=$('#md').value, darts=dartsPick;
+  const mode=$('#md').value;
   const sel = ORDER[mode].filter(t=>picked.has(t));
   if(!sel.length){ toast('至少选一个号码'); return; }
   $('#sheet').classList.remove('open');
-  S = newSession(mode, darts, sel); startRow(); render();
+  S = newSession(mode, needPick, sel); startRow(); render();
   if(tick) clearInterval(tick);
-  tick = setInterval(()=>{ if(S&&S.startedAt&&!S.fin) $('#clock').textContent = mmss(Date.now()-S.startedAt); },1000);
+  tick = setInterval(()=>{ if(S&&!S.fin) $('#clock').textContent = mmss(activeMs()); },1000);
 }
 
 /* ---------- history ---------- */
@@ -419,9 +448,9 @@ function getHis(){ try{ return JSON.parse(localStorage.getItem(HIS)||'[]'); }cat
 function setHis(a){ try{ localStorage.setItem(HIS, JSON.stringify(a)); }catch(e){} }
 function entryFromSession(){
   const si=streakInfo(), d=new Date();
-  return {id:d.getTime(), date:iso(d), time:hm(d), mode:S.mode, darts:S.darts,
-    hits:si.hits, total:si.total, best:si.best, ms: S.startedAt? Date.now()-S.startedAt : 0,
-    rows: S.rows.map(r=>({t:r.t, n:r.res.length, h:r.res.filter(Boolean).length, ms:r.ms, skipped:!!r.skipped}))};
+  return {id:d.getTime(), date:iso(d), time:hm(d), mode:S.mode, need:S.need,
+    hits:si.hits, total:si.total, best:si.best, ms:activeMs(),
+    rows: S.rows.map(r=>({t:r.t, n:r.res.length, h:rowHits(r), ms:r.ms, skipped:!!r.skipped}))};
 }
 function pushHis(){ const a=getHis(); a.push(entryFromSession()); setHis(a.slice(-400)); }
 function toMs(s){ s=(s||'0:0').trim(); const p=s.split(':'); return (parseInt(p[0]||0)*60+parseInt(p[1]||0))*1000; }
@@ -442,7 +471,7 @@ function parseMD(text, name){
     if(c.length<8) return;
     if(!(/^\d+$/.test(c[1]) || c[1]==='-')) return;
     const t=c[2]; if(!t || t==='目标') return;
-    if(c[5]==='跳过'||/跳过/.test(c[5])){ rows.push({t,n:0,h:0,ms:0,skipped:true}); return; }
+    if(/跳过/.test(c[5])){ rows.push({t,n:0,h:0,ms:0,skipped:true}); return; }
     const n=parseInt(c[3],10), h=parseInt(c[4],10);
     if(isNaN(n)||isNaN(h)) return;
     rows.push({t,n,h,ms:toMs(c[7]),skipped:false}); hits+=h; total+=n;
@@ -450,7 +479,7 @@ function parseMD(text, name){
   if(!rows.length) return null;
   let cur=0,best=0; rows.forEach(r=>{ for(let k=0;k<r.h;k++){cur++; if(cur>best)best=cur;} if(r.h<r.n)cur=0; });
   return {id:Date.parse(date+'T'+(time.slice(0,2)||'00')+':'+(time.slice(2)||'00')+':00')||Date.now(),
-          date, time, mode, darts:parseInt(fm.darts_per_target||3,10), hits, total, best, ms:0, rows, imported:true};
+          date, time, mode, need:parseInt(fm.hits_per_target||fm.darts_per_target||3,10), hits, total, best, ms:0, rows, imported:true};
 }
 
 /* ---------- trend ---------- */
@@ -458,7 +487,7 @@ let tMode='all', tTarget=null;
 function openTrend(){ drawTrend(); $('#trendp').classList.add('open'); }
 function drawTrend(){
   const h=getHis().slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  const all=ORDER[tMode==='one' && S ? S.mode : (S?S.mode:'doubles')];
+  const all=ORDER[S?S.mode:'doubles'];
   const chips=$('#tchips');
   if(tMode==='one'){
     chips.style.display='flex';
@@ -504,7 +533,6 @@ function svgChart(pts){
     s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#1c2632" stroke-width="1"/>`;
     s+=`<text x="${L-6}" y="${y+4}" fill="#4c5c70" font-size="11" text-anchor="end">${g}</text>`;
   });
-  // segments (split when the target was not practiced)
   let seg=[];
   const flush=()=>{
     if(seg.length>1){
@@ -513,13 +541,11 @@ function svgChart(pts){
     seg.forEach(p=>{ s+=`<circle cx="${p.x}" cy="${p.y}" r="3.4" fill="#0b0f14" stroke="#22c55e" stroke-width="2"/>`; });
     seg=[];
   };
-  pts.forEach((p,i)=>{ seg.push({x:X(i), y:Y(p.v), v:p.v}); });
+  pts.forEach((p,i)=>{ seg.push({x:X(i), y:Y(p.v)}); });
   flush();
-  // x labels
   const every=Math.max(1,Math.ceil(n/6));
   pts.forEach((p,i)=>{ if(i%every===0 || i===n-1){
-    const d=p.e.date.slice(5);
-    s+=`<text x="${X(i)}" y="${H-8}" fill="#4c5c70" font-size="11" text-anchor="middle">${d}</text>`; }});
+    s+=`<text x="${X(i)}" y="${H-8}" fill="#4c5c70" font-size="11" text-anchor="middle">${p.e.date.slice(5)}</text>`; }});
   s+='</svg>';
   return s;
 }
@@ -542,10 +568,15 @@ $('#clearlog').addEventListener('click',()=>{ if(confirm('清空本机记录？�
 /* ---------- boot ---------- */
 (function boot(){
   const saved = load();
-  if(saved && !saved.fin){ S = saved; if(!S.cur) startRow(); }
-  else { S = newSession('doubles',3,ORDER.doubles.slice()); startRow(); }
+  if(saved && !saved.fin){
+    S = saved;
+    if(S.running) S.lastTick = Date.now();   // 重开页面不把中间空档算进去
+    if(!S.cur) startRow();
+  } else {
+    S = newSession('doubles', 3, ORDER.doubles.slice()); startRow();
+  }
   render();
-  tick = setInterval(()=>{ if(S&&S.startedAt&&!S.fin) $('#clock').textContent = mmss(Date.now()-S.startedAt); },1000);
+  tick = setInterval(()=>{ if(S && !S.fin) $('#clock').textContent = mmss(activeMs()); },1000);
 })();
 </script>
 </body>
