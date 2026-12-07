@@ -1,2 +1,6 @@
 screenshots not tracked
 *.png
+# 主屏图标必须入库（其余截图不入库）
+!icon-180.png
+!icon-192.png
+!icon-512.png
