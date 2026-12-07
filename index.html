@@ -23,7 +23,7 @@ body{
 #bar{display:flex;align-items:center;gap:8px;padding:8px 12px 4px;font-size:13px;color:#7f8fa6}
 #bar .grow{flex:1}
 #bar b{color:#e8eef6;font-variant-numeric:tabular-nums;font-size:22px;font-weight:800}
-#bar #clbl{font-size:13px;color:#7f8fa6;margin-right:-2px}
+#bar #clbl{font-size:11px;color:#7f8fa6;letter-spacing:-.02em;margin-right:-1px;white-space:nowrap}
 .btn-m{height:46px;padding:0 20px;border-radius:12px;border:0;background:#1b2430;color:#cfdae8;font-size:16px;font-weight:700}
 .btn-m:active{background:#26313f}
 .btn-m.paused{background:#3a2a12;color:#fbbf24}
@@ -143,7 +143,7 @@ svg{display:block;width:100%;height:auto}
     <span id="lbl">Doubles</span>
     <span id="pgs">0/0</span>
     <span class="grow"></span>
-    <span id="clbl">用时</span>
+    <span id="clbl">时:分:秒</span>
     <b id="clock">0:00</b>
     <button class="btn-m" id="pause">暂停</button>
   </div>
@@ -199,7 +199,7 @@ svg{display:block;width:100%;height:auto}
     </div>
     <div class="hint">每点一次 = 一轮 3 镖：MISS×3 / HIT×1 / HIT×2 / HIT×3 代表本轮中几镖，累计命中 N 次换下一个号码。<br>想跳号按「跳号」；<span id="idlehint">超过 1 分没操作，计时自动暂停</span>。<br>Cricket = 20·19·18·17·16·15 + Bull，会按当前练习区域自动换成 D／T／S。</div>
     <div class="row"><span>声效</span><button class="btn-s" id="sndbtn">🔊 开</button></div>
-    <div class="row" style="margin-bottom:6px"><span>超时暂停（多久没操作自动暂停计时）</span></div>
+    <div class="row" style="margin-bottom:6px"><span>自动暂停（无操作自动暂停计时）</span></div>
     <div id="idleseg"></div>
     <div style="height:10px"></div>
     <div class="row"><span>练习区域</span>
@@ -213,7 +213,7 @@ svg{display:block;width:100%;height:auto}
     <button class="wide" id="apply">重新开始</button>
     <div style="height:8px"></div>
     <button class="wide ghost" id="close">返回</button>
-    <div style="text-align:center;font-size:11px;color:#3d4b5c;margin-top:10px">v0.19 · 用时按小时:分钟 · 超时暂停可设</div>
+    <div style="text-align:center;font-size:11px;color:#3d4b5c;margin-top:10px">v0.20 · 时:分:秒 · 自动暂停可设</div>
   </div>
 </div>
 
@@ -372,7 +372,7 @@ function drawIdle(){
     b.onclick = ()=>{
       IDLE_MS = parseInt(b.dataset.ms,10);
       try{ localStorage.setItem(IDLE_KEY, String(IDLE_MS)); }catch(e){}
-      drawIdle(); idleHint(); toast(IDLE_MS ? '超时暂停：'+idleLabel() : '超时暂停：关');
+      drawIdle(); idleHint(); toast(IDLE_MS ? '自动暂停：'+idleLabel() : '自动暂停：关');
     };
   });
 }
@@ -385,7 +385,7 @@ function autoPause(){
 }
 function tickFn(){
   if(!S || S.fin) return;
-  $('#clock').textContent = hhmm(activeMs());
+  $('#clock').textContent = hhmmss(activeMs());
   if(S.running && S.lastAct && IDLE_MS > 0 && Date.now()-S.lastAct > IDLE_MS) autoPause();
 }
 function ensureTick(){ if(!tick) tick = setInterval(tickFn, 1000); }
@@ -401,7 +401,8 @@ function rowHits(r){ return r.res.filter(Boolean).length; }
 function rowStreak(r){ let c=0,b=0; r.res.forEach(x=>{ if(x){c++;if(c>b)b=c;} else c=0; }); return b; }
 function pct(h,n){ return n ? Math.round(h/n*100) : 0; }
 function mmss(ms){ const s=Math.max(0,Math.round(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-function hhmm(ms){ const m=Math.floor(Math.max(0,ms)/60000); const h=Math.floor(m/60); return h+':'+String(m%60).padStart(2,'0'); }
+function hhmmss(ms){ const t=Math.floor(Math.max(0,ms)/1000); const h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
+  return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
 
 function render(){
   if(!S) return;
@@ -409,7 +410,7 @@ function render(){
   $('#pgs').textContent = Math.min(S.i+1, S.queue.length) + '/' + S.queue.length;
   const si = streakInfo();
   const el=$('#clock');
-  el.textContent = hhmm(activeMs());
+  el.textContent = hhmmss(activeMs());
   el.classList.toggle('paused', !!S.paused && !S.fin);
   $('#pause').textContent = S.paused ? '继续' : '暂停';
   $('#pause').classList.toggle('paused', !!S.paused);
