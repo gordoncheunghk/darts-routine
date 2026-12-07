@@ -128,6 +128,9 @@ svg{display:block;width:100%;height:auto}
 .kb:active{background:#26313f}
 #custdisp{flex:1;background:#0e151d;border:1px solid #2d3d4f;border-radius:10px;padding:9px 12px;
   font-size:20px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+#flash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:#22c55e}
+#flash.go{animation:fl .42s ease-out forwards}
+@keyframes fl{0%{opacity:.50}100%{opacity:0}}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:#22c55e;color:#04140a;font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;z-index:50;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -143,9 +146,9 @@ svg{display:block;width:100%;height:auto}
     <button class="btn-m" id="pause">暂停</button>
   </div>
   <div id="bar2">
-    <button class="btn-b" id="skip">跳过</button>
+    <button class="btn-b" id="skip">跳号</button>
     <button class="btn-b" id="undo">撤销</button>
-    <button class="btn-b" id="cfg">选择</button>
+    <button class="btn-b" id="cfg">设置</button>
     <button class="btn-b" id="trend">📈</button>
     <button class="btn-b" id="hist">📚</button>
   </div>
@@ -170,7 +173,7 @@ svg{display:block;width:100%;height:auto}
 <div class="sheet" id="sheet">
   <div class="panel">
     <div style="display:flex;align-items:center;margin:0 0 12px">
-      <h2 style="margin:0">本场号码</h2><span style="flex:1"></span>
+      <h2 style="margin:0">练习号码</h2><span style="flex:1"></span>
       <button class="btn-s" id="selcricket">Cricket</button>
       <button class="btn-s" id="selall" style="margin-left:8px">全选</button>
       <button class="btn-s" id="selnone" style="margin-left:8px">全撤</button>
@@ -192,9 +195,9 @@ svg{display:block;width:100%;height:auto}
         <div class="hint" style="margin:8px 0 0;text-align:center">3–100 · ⌫ 删一位 · 清空 重来</div>
       </div>
     </div>
-    <div class="hint">每点一次 = 一轮 3 镖：MISS×3 / HIT×1 / HIT×2 / HIT×3 代表本轮中几镖，累计命中 N 次换下一个号码。<br>想跳走按「跳过」；超过 1 分钟没操作，计时自动暂停。<br>Cricket = 20·19·18·17·16·15 + Bull，会按当前练习类型自动换成 D／T／S。</div>
+    <div class="hint">每点一次 = 一轮 3 镖：MISS×3 / HIT×1 / HIT×2 / HIT×3 代表本轮中几镖，累计命中 N 次换下一个号码。<br>想跳号按「跳号」；超过 1 分钟没操作，计时自动暂停。<br>Cricket = 20·19·18·17·16·15 + Bull，会按当前练习区域自动换成 D／T／S。</div>
     <div class="row"><span>声效</span><button class="btn-s" id="sndbtn">🔊 开</button></div>
-    <div class="row"><span>练习类型</span>
+    <div class="row"><span>练习区域</span>
       <select id="md">
         <option value="doubles">Doubles（双倍）</option>
         <option value="triples">Triples（三倍）</option>
@@ -205,7 +208,7 @@ svg{display:block;width:100%;height:auto}
     <button class="wide" id="apply">重新开始</button>
     <div style="height:8px"></div>
     <button class="wide ghost" id="close">返回</button>
-    <div style="text-align:center;font-size:11px;color:#3d4b5c;margin-top:10px">v0.16 · 弱项按本场平均算 · 3 镖一轮</div>
+    <div style="text-align:center;font-size:11px;color:#3d4b5c;margin-top:10px">v0.17 · 弱项按本场平均算 · 3 镖一轮</div>
   </div>
 </div>
 
@@ -256,6 +259,7 @@ svg{display:block;width:100%;height:auto}
     <div style="height:8px"></div>
   </div>
 </div>
+<div id="flash"></div>
 <div id="toast"></div>
 
 <script>
@@ -275,10 +279,19 @@ let S = null, tick = null;
 
 /* ---------- 声效（WebAudio，无外部文件） ---------- */
 const SND = (()=>{
-  let ac = null;
+  let ac = null, master = null;
   let on = localStorage.getItem('dartsRoutine.sound') !== '0';
+  const VOL = 2.8;                     // 总音量倍数（v0.17 提高）
   function ctx(){
     if(!ac){ try{ ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } }
+    if(ac && !master){                 // 限压器：音量拉高后不许爆音
+      try{
+        master = ac.createDynamicsCompressor();
+        master.threshold.value = -14; master.knee.value = 10; master.ratio.value = 6;
+        master.attack.value = 0.003; master.release.value = 0.25;
+        master.connect(ac.destination);
+      }catch(e){ master = ac.destination; }
+    }
     if(ac && ac.state === 'suspended'){ try{ ac.resume(); }catch(e){} }
     return ac;
   }
@@ -289,9 +302,9 @@ const SND = (()=>{
     const o = a.createOscillator(), g = a.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol==null?0.12:vol, t0+0.012);
+    g.gain.linearRampToValueAtTime(Math.min(0.95,(vol==null?0.12:vol)*VOL), t0+0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
-    o.connect(g); g.connect(a.destination);
+    o.connect(g); g.connect(master || a.destination);
     o.start(t0); o.stop(t0+dur+0.03);
   }
   return {
@@ -405,7 +418,7 @@ function render(){
     const h=rowHits(r), n=r.res.length;
     const bg = r.skipped ? '#151d27' : `rgba(34,197,94,${0.15+0.75*(n?h/n:0)})`;
     const fg = r.skipped ? '#5f7085' : '#0b0f14';
-    return `<span class="chip" style="background:${bg};color:${fg};font-weight:700">${r.t} ${r.skipped?'跳过':n+'镖'}</span>`;
+    return `<span class="chip" style="background:${bg};color:${fg};font-weight:700">${r.t} ${r.skipped?'跳号':n+'镖'}</span>`;
   }).join('');
 
   ['#m0','#h1','#h2','#h3'].forEach(s=>{ $(s).disabled = finished; });
@@ -423,7 +436,8 @@ function tap(n){
   const el=$('#cur'); el.classList.remove('hit','miss'); void el.offsetWidth;
   el.classList.add(n?'hit':'miss');
   setTimeout(()=>el.classList.remove('hit','miss'),180);
-  if(n) SND.hit(n); else SND.miss();
+  if(n){ SND.hit(n); flash('#22c55e'); }        // 命中全屏闪绿
+  else { SND.miss(); flash('#ef4444'); }        // MISS 全屏闪红
   if(rowHits(S.cur) >= S.need){
     finishRow(false);
     if(S.fin) return;          // 末行由 end() 收尾，别再 startRow 造幽灵行
@@ -497,7 +511,7 @@ function mdText(){
   let n=0;
   S.rows.forEach(r=>{
     if(r.skipped){
-      L.push(`| - | ${r.t} | ${r.res.length||'–'} | ${r.res.length?rowHits(r):'–'} | 跳过 | – |`);
+      L.push(`| - | ${r.t} | ${r.res.length||'–'} | ${r.res.length?rowHits(r):'–'} | 跳号 | – |`);
       return;
     }
     n++;
@@ -522,7 +536,7 @@ function showSummary(){
     <div>用时<b>${mmss(totalMs)}</b></div>`;
   let html = '<table><thead><tr><th>目标</th><th>镖</th><th>中</th><th>命中率</th><th></th></tr></thead><tbody>';
   S.rows.forEach(r=>{
-    if(r.skipped){ html += `<tr><td class="t">${r.t}</td><td colspan="3" style="color:#5f7085">跳过</td><td></td></tr>`; return; }
+    if(r.skipped){ html += `<tr><td class="t">${r.t}</td><td colspan="3" style="color:#5f7085">跳号</td><td></td></tr>`; return; }
     const h=rowHits(r), p=pct(h,r.res.length);
     const col = p>=rate*150?'#22c55e':p>=cut*100?'#f59e0b':'#ef4444';
     html += `<tr><td class="t">${r.t}</td><td>${r.res.length}</td><td>${h}</td>
@@ -534,6 +548,11 @@ function showSummary(){
   $('#mdout').value = mdText();
   $('#done').classList.add('open');
 }
+function flash(color){
+  const f=$('#flash'); if(!f) return;
+  f.style.background = color;
+  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+}
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1400); }
 
 /* ---------- events ---------- */
@@ -542,7 +561,11 @@ function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show')
 });
 $('#pause').addEventListener('click',togglePause);
 $('#undo').addEventListener('click',undo);
-$('#skip').addEventListener('click',()=>{ if(!S||S.fin)return; markAct(); const t=S.cur?S.cur.t:''; finishRow(true); render(); toast('已跳过 '+t); });
+$('#skip').addEventListener('click',()=>{ if(!S||S.fin)return; markAct();
+  if(!S.cur) startRow();                 // 上一号刚自动完成时也能直接跳号
+  const t=S.cur.t; finishRow(true);
+  if(S.fin) return;                      // 末行已在 end() 里收尾
+  render(); toast('已跳号 '+t); });
 $('#cfg').addEventListener('click',openCfg);
 $('#close').addEventListener('click',()=>$('#sheet').classList.remove('open'));
 $('#apply').addEventListener('click',applyCfg);
@@ -702,7 +725,7 @@ function parseMD(text, name){
     if(c.length<7) return;
     if(!(/^\d+$/.test(c[1]) || c[1]==='-')) return;
     const t=c[2]; if(!t || t==='目标') return;
-    if(/跳过/.test(c[5])){ rows.push({t,n:0,h:0,ms:0,skipped:true}); return; }
+    if(/跳过|跳号/.test(c[5])){ rows.push({t,n:0,h:0,ms:0,skipped:true}); return; }
     const n=parseInt(c[3],10), h=parseInt(c[4],10);
     if(isNaN(n)||isNaN(h)) return;
     const ms=toMs(c[c.length-2]);   // 兼容旧格式（含「最长连中」列）与新格式
@@ -813,7 +836,7 @@ function mdFromEntry(e){
   L.push('| # | 目标 | 镖 | 中 | 命中率 | 用时 |','|---:|:---:|---:|---:|---:|---:|');
   let n=0;
   rows.forEach(r=>{
-    if(r.skipped){ L.push(`| - | ${r.t} | ${r.n||'–'} | ${r.n?r.h:'–'} | 跳过 | – |`); return; }
+    if(r.skipped){ L.push(`| - | ${r.t} | ${r.n||'–'} | ${r.n?r.h:'–'} | 跳号 | – |`); return; }
     n++; L.push(`| ${n} | ${r.t} | ${r.n} | ${r.h} | ${pct(r.h,r.n)}% | ${mmss(r.ms||0)} |`);
   });
   L.push('','**弱项（<34%）** '+(weak.length?weak.join(' · '):'无'),'');
@@ -843,7 +866,7 @@ function showHistDetail(e){
       <div>镖数<b>${e.total||0}</b></div><div>用时<b>${mmss(e.ms||0)}</b></div></div>
     <table><thead><tr><th>目标</th><th>镖</th><th>中</th><th>命中率</th></tr></thead><tbody>`;
   rows.forEach(r=>{
-    if(r.skipped){ html+=`<tr><td class="t">${r.t}</td><td colspan="3" style="color:#5f7085">跳过</td></tr>`; return; }
+    if(r.skipped){ html+=`<tr><td class="t">${r.t}</td><td colspan="3" style="color:#5f7085">跳号</td></tr>`; return; }
     const q=pct(r.h,r.n);
     html+=`<tr><td class="t">${r.t}</td><td>${r.n}</td><td>${r.h}</td><td style="color:${col(q)};font-weight:700">${q}%</td></tr>`;
   });
